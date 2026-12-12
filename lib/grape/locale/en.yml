@@ -10,6 +10,7 @@ en:
         coerce: 'is invalid'
         exactly_one: 'are missing, exactly one parameter must be provided'
         except_values: 'has a value not allowed'
+        file_path: 'is not a valid relative path'
         incompatible_option_values: '%{option1}: %{value1} is incompatible with %{option2}: %{value2}'
         internal_server_error: 'Internal Server Error'
         invalid: 'is invalid'

@@ -1760,6 +1760,31 @@ params do
 end
 ```
 
+#### `file_path`
+
+A parameter that names a file under a directory of the API's choosing can be checked with `file_path: true`, so that joining it onto that directory cannot reach outside it.
+
+```ruby
+params do
+  requires :filename, type: String, file_path: true
+end
+get 'uploads/:filename' do
+  File.read(File.join(UPLOADS_DIR, params[:filename]))
+end
+```
+
+The validator rejects a path that:
+
+* is absolute: it starts with `/` or `\`, as in `/etc/passwd`;
+* has a `.` or `..` segment, as in `../secrets` or `a/./b`;
+* holds a control character, such as a newline or a NUL byte.
+
+A backslash counts as a separator as well as a slash, so `..\secrets` is rejected too. A parameter is percent-decoded once on its way in, and code that hands it on, in a URL or to another service, can decode it again: the validator checks the path at every further level of decoding as well, so `%2e%2e%2fsecrets` is rejected like `../secrets`.
+
+The parameter must be a String, or an Array of them. The validator passes a parameter sent as `null` or as an empty String: use `allow_blank: false` to reject those.
+
+The validator reads the path as text. It does not look at the file system, so a symbolic link inside the directory can still lead outside it.
+
 #### `mutually_exclusive`
 
 Parameters can be defined as `mutually_exclusive`, ensuring that they aren't present at the same time in a request.
